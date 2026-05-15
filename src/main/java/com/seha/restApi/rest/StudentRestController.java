@@ -3,10 +3,9 @@ package com.seha.restApi.rest;
 
 import com.seha.restApi.entity.Student;
 import jakarta.annotation.PostConstruct;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +35,29 @@ public class StudentRestController {
     //endpoint: retrieve a single student
     @GetMapping("/students/{studentId}")
     public Student getStudent(@PathVariable int studentId){
+
+        //check if index is inclusive
+        if ((studentId >= students1.size()) || studentId < 0){
+            throw new StudentNotFoundException("student with id " + studentId + " is not found!");
+        }
+
         return students1.get(studentId);
+    }
+
+
+    //exception handler for StudentNotFoundException
+    @ExceptionHandler
+    public ResponseEntity<StudentErrorResponse> handleStudentNotFoundException(StudentNotFoundException e){
+
+        //create studentErrorResponse (body of the response)
+        StudentErrorResponse studentErrorResponse = new StudentErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                e.getMessage(),
+                System.currentTimeMillis()
+        );
+
+        //return the ResponseEntity (body, status code)
+        return new ResponseEntity<>(studentErrorResponse, HttpStatus.NOT_FOUND);
     }
 
 
