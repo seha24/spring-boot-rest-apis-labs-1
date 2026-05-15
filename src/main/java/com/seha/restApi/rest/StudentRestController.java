@@ -61,4 +61,20 @@ public class StudentRestController {
     }
 
 
+    //exception handler for generic exceptions
+    @ExceptionHandler
+    public ResponseEntity<StudentErrorResponse> handleException(Exception e){
+
+        //create studentErrorResponse (body of the response)
+        StudentErrorResponse studentErrorResponse = new StudentErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                e.getMessage(),
+                System.currentTimeMillis()
+        );
+
+        //return the ResponseEntity (body, status code)
+        return new ResponseEntity<>(studentErrorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+
 }
